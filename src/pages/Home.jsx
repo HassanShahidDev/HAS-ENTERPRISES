@@ -79,7 +79,7 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-6 text-white">
           <h1 className="hero-heading-animate text-4xl md:text-6xl font-bold leading-tight max-w-3xl">
             HAS Enterprises –{" "}
-            <span className="text-[#d4af37]">Quality Garments</span>{" "}
+            <span className="text-[#d4af37]">Quality Garments & Made UPS</span>{" "}
             Manufacturer &amp; Exporter
           </h1>
           <p className="hero-text-animate mt-6 text-lg text-gray-200 max-w-2xl">
@@ -125,6 +125,51 @@ export default function Home() {
 
       {/* TESTIMONIALS SECTION */}
       <Testimonials />
+
+      {/* FBR REGISTRATION */}
+      <section className="py-24 bg-[#f8fafc]">
+        <div className="max-w-5xl mx-auto px-6">
+          <div className="bg-white border border-gray-200 rounded-2xl shadow-lg p-10 md:p-14 text-center">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-[#d4af37]/10 mb-6">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-8 h-8 text-[#d4af37]"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 12l2 2 4-4m6 2A9 9 0 1112 3a9 9 0 019 9z"
+                />
+              </svg>
+            </div>
+
+            <h2 className="text-3xl md:text-4xl font-bold text-[#0f2a44] mb-4">
+              Officially Registered with the
+              <span className="text-[#d4af37]"> Federal Board of Revenue (FBR)</span>
+            </h2>
+
+            <div className="inline-block bg-[#0f2a44] text-white px-6 py-3 rounded-lg font-semibold text-lg mb-6">
+              NTN: <span className="text-[#d4af37]">4239429-5</span>
+            </div>
+
+            <p className="text-gray-600 text-lg leading-8 max-w-3xl mx-auto">
+              HAS Enterprises is officially registered with the
+              <strong> Federal Board of Revenue (FBR), Pakistan</strong>,
+              reflecting our commitment to transparency, professionalism, and
+              legal compliance. As a registered and trusted textile
+              manufacturing company, we take pride in delivering premium-quality
+              garments and textile products while maintaining the highest
+              standards of integrity, reliability, and customer satisfaction.
+              Our clients can confidently partner with us knowing they are
+              working with a recognized and dependable business.
+            </p>
+          </div>
+        </div>
+      </section>
     </>
   )
 }
