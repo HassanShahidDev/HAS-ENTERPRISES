@@ -18,3 +18,15 @@ html {
   scroll-behavior: smooth;
 }
 
+body{
+overflow-x:hidden;
+}
+
+::selection{
+background:#0f2a44;
+color:white;
+}
+
+html{
+scroll-behavior:smooth;
+}

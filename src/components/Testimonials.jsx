@@ -6,18 +6,18 @@ export default function Testimonials() {
   const reviews = [
     {
       name: "Textile Distributor – Lahore",
-      text: "Al-Janat Textile has been our trusted supplier for years. Consistent quality and timely delivery."
+      text: "HAS-ENTERPRISES has been our trusted supplier for years. Consistent quality and timely delivery."
     },
     {
-      name: "Wholesale Buyer – Karachi",
+      name: "Wholesale Buyer – London",
       text: "Premium fabric quality and professional dealing. Highly recommended textile manufacturer."
     },
     {
-      name: "Retail Chain – Faisalabad",
+      name: "Retail Chain – Germany",
       text: "Excellent finishing, reliable supply, and strong quality control standards."
     },
     {
-      name: "Retail Chain – Gujranwala",
+      name: "Retail Chain – England",
       text: "Excellent finishing, reliable supply, and strong quality control standards."
     }
   ]

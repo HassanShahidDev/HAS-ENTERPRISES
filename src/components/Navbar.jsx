@@ -33,32 +33,60 @@ export default function Navbar() {
       transition-transform duration-300
       ${show ? "translate-y-0" : "-translate-y-full"}`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <style>{`
+        @keyframes marqueeScroll {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .marquee-track {
+          animation: marqueeScroll 8s linear infinite;
+        }
+      `}</style>
+
+      <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
 
         {/* LOGO */}
-        <NavLink to="/" className="flex items-center gap-3">
+        <NavLink to="/" className="flex items-center gap-3 shrink-0">
           <img
             src={logo}
             alt="Al-Janat Textile Logo"
             className="h-10 w-auto"
           />
           <span className="font-bold text-lg text-[#0f2a44] hidden sm:block">
-            Al-Janat Textile
+            HAS-ENTERPRISES
           </span>
         </NavLink>
+
+        {/* MOBILE SCROLLING TEXT — between logo and hamburger */}
+        <div className="md:hidden flex-1 overflow-hidden">
+          <div className="marquee-track flex w-max whitespace-nowrap">
+            <span className="px-4 font-semibold tracking-wide text-[#0f2a44]">
+              HAS Textile
+            </span>
+            <span className="px-4 font-semibold tracking-wide text-[#0f2a44]">
+              HAS Textile
+            </span>
+            <span className="px-4 font-semibold tracking-wide text-[#0f2a44]">
+              HAS Textile
+            </span>
+            <span className="px-4 font-semibold tracking-wide text-[#0f2a44]">
+              HAS Textile
+            </span>
+          </div>
+        </div>
 
         {/* DESKTOP NAV */}
         <nav className="hidden md:flex gap-8 font-medium">
           <NavLink to="/" className="hover:text-[#b88a44]">Home</NavLink>
           <NavLink to="/about" className="hover:text-[#b88a44]">About</NavLink>
           <NavLink to="/services" className="hover:text-[#b88a44]">Services</NavLink>
-          <NavLink to="/products" className="hover:text-[#b88a44]">Blog</NavLink>
+          <NavLink to="/products" className="hover:text-[#b88a44]">Products</NavLink>
           <NavLink to="/contact" className="hover:text-[#b88a44]">Contact</NavLink>
         </nav>
 
         {/* MOBILE BUTTON */}
         <button
-          className="md:hidden text-3xl"
+          className="md:hidden text-3xl shrink-0"
           onClick={() => setOpen(!open)}
         >
           ☰
