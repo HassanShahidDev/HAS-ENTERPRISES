@@ -107,7 +107,7 @@ export default function Contact() {
                   <div className="mx-auto mb-4 w-12 h-12 rounded-full flex items-center justify-center bg-gradient-to-br from-[#0f2a44] to-[#1c3f63] text-[#d4af37]">
                     {item.icon}
                   </div>
-                  <p className="text-xs uppercase tracking-wide text-gray-400 mb-1">
+                  <p className="text-xs uppercase tracking-wide text-gray-200 mb-1">
                     {item.label}
                   </p>
                   {item.href ? (

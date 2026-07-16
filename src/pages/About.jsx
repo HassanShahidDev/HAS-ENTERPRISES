@@ -140,7 +140,7 @@ export default function About() {
                 Our Factory &amp; Workforce
               </h2>
               <p className="text-gray-600 leading-8 mb-6">
-                With over <strong className="text-[#0f2a44]">400+ skilled workers</strong>,
+                With over <strong className="text-[#0f2a44]">200+ skilled workers</strong>,
                 HAS Enterprises operates modern machinery capable of
                 fulfilling bulk orders without compromising on quality or
                 turnaround time. Every workstation, from cutting to stitching
