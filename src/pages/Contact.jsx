@@ -74,7 +74,7 @@ export default function Contact() {
     {
       icon: <FaClock />,
       label: "Working Hours",
-      value: "Monday to Sunday, 9:00 AM – 9:00 PM",
+      value: "Monday to Sunday, 8:00 AM – 5:00 PM",
     },
   ]
 

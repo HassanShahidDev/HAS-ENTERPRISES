@@ -38,7 +38,7 @@ export default function Footer() {
               <span className="text-white font-semibold">HAS-ENTERPRISES</span>
               <br />
               Manufacturers &amp; exporters of all kinds of fabrics and made
-              ups, delivering export-quality garments since 1988.
+              ups, delivering export-quality garments since 2012.
             </p>
 
             {/* SOCIAL */}
