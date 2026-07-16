@@ -1,11 +1,6 @@
 import { useState, useEffect, useRef } from "react"
 import useSEO from "../hooks/useSEO"
 import heroImg from "../assets/images/hero.png"
-import story1 from "../assets/products/1.png"
-import story2 from "../assets/products/2.png"
-import story3 from "../assets/products/3.png"
-import story4 from "../assets/products/4.png"
-import story5 from "../assets/products/5.png"
 
 // TODO: add these 4 logo files to src/assets/logos/ (or rename the imports
 // below to match whatever filenames you actually use)
@@ -17,132 +12,7 @@ import logo4 from "../assets/logos/logo4.png"
 import Stats from "../components/Stats"
 import Testimonials from "../components/Testimonials"
 
-const STORY_SLIDES = [
-  { image: story1, caption: "Crafted With Precision" },
-  { image: story2, caption: "Since 2012" },
-  { image: story3, caption: "Export Quality Fabrics" },
-  { image: story4, caption: "Skilled Craftsmanship" },
-  { image: story5, caption: "Trusted Worldwide" },
-]
-
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
-const smoothstep = (edge0, edge1, x) => {
-  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1)
-  return t * t * (3 - 2 * t)
-}
-
-function ScrollStory() {
-  const wrapperRef = useRef(null)
-  const imageRefs = useRef([])
-  const captionRefs = useRef([])
-  const hintRef = useRef(null)
-
-  useEffect(() => {
-    let ticking = false
-    const wrapper = wrapperRef.current
-    if (!wrapper) return
-
-    const update = () => {
-      const rect = wrapper.getBoundingClientRect()
-      const vh = window.innerHeight
-      const scrolled = -rect.top
-      const progress = clamp(scrolled / vh, 0, STORY_SLIDES.length)
-
-      STORY_SLIDES.forEach((_, i) => {
-        const d = progress - i
-        const absD = Math.abs(d)
-        const opacity = 1 - smoothstep(0.3, 0.9, absD)
-        const scale = d <= 0 ? 1 + 0.15 * Math.min(-d, 1) : 1 - 0.08 * Math.min(d, 1)
-        const translateY = d * 30
-
-        const imgEl = imageRefs.current[i]
-        if (imgEl) {
-          imgEl.style.opacity = opacity
-          imgEl.style.transform = `scale(${scale}) translateY(${translateY}px)`
-        }
-        const capEl = captionRefs.current[i]
-        if (capEl) {
-          capEl.style.opacity = opacity
-          capEl.style.transform = `translateY(${translateY * 0.5 + 10}px)`
-        }
-      })
-
-      if (hintRef.current) {
-        hintRef.current.style.opacity = 1 - smoothstep(0, 0.5, progress)
-      }
-
-      ticking = false
-    }
-
-    const onScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(update)
-        ticking = true
-      }
-    }
-
-    update()
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
-    return () => {
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
-    }
-  }, [])
-
-  return (
-    <div
-      ref={wrapperRef}
-      className="relative bg-[#0f2a44]"
-      style={{ height: `${STORY_SLIDES.length * 100}vh` }}
-    >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {STORY_SLIDES.map((slide, i) => (
-          <img
-            key={i}
-            ref={(el) => (imageRefs.current[i] = el)}
-            src={slide.image}
-            alt={slide.caption}
-            className="absolute inset-0 w-full h-full object-cover will-change-transform"
-            style={{ opacity: i === 0 ? 1 : 0 }}
-          />
-        ))}
-
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/60 pointer-events-none"></div>
-
-        {STORY_SLIDES.map((slide, i) => (
-          <div
-            key={i}
-            ref={(el) => (captionRefs.current[i] = el)}
-            className="absolute inset-0 flex items-end justify-center pb-24 pointer-events-none will-change-transform"
-            style={{ opacity: i === 0 ? 1 : 0 }}
-          >
-            <p className="text-white text-2xl md:text-4xl font-semibold tracking-wide text-center px-6">
-              {slide.caption}
-            </p>
-          </div>
-        ))}
-
-        <div
-          ref={hintRef}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/70"
-        >
-          <span className="text-xs tracking-[0.3em] uppercase">Scroll</span>
-          <svg
-            className="w-4 h-6 animate-bounce"
-            fill="none"
-            viewBox="0 0 16 24"
-            stroke="currentColor"
-            strokeWidth={1.5}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 2v18m0 0l-5-5m5 5l5-5" />
-          </svg>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // Logo floats gently and rotates a few degrees (outer element), while the
 // glass card itself handles hover scale + slight 3D tilt (inner element) —
 // kept as two nested elements so the continuous float animation and the
@@ -305,7 +175,7 @@ function RegistrationBox() {
 export default function Home() {
   useSEO(
     "HAS-TEXTILES | Premium Garments Manufacturer",
-    "Leading Pakistani textile manufacturer providing export-quality fabrics since 2012."
+    "Leading Pakistani textile manufacturer providing export-quality fabrics since 1988."
   )
 
   const [heroVisible, setHeroVisible] = useState(false)
@@ -410,9 +280,6 @@ export default function Home() {
           will-change: transform;
         }
       `}</style>
-
-      {/* SCROLL-DRIVEN STORY SEQUENCE */}
-      <ScrollStory />
 
       {/* HERO SECTION */}
       <section
