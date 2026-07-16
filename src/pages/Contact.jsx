@@ -92,7 +92,7 @@ export default function Contact() {
           <h1 className="text-5xl font-bold">Contact Us</h1>
           <div className="w-16 h-1 bg-[#d4af37] mx-auto mt-6 mb-8 rounded-full"></div>
           <p className="text-gray-200 max-w-2xl mx-auto">
-            Get in touch with Pakistan's trusted textile manufacturer since 1988
+            Get in touch with Pakistan's trusted textile manufacturer since 2012
           </p>
         </div>
       </section>

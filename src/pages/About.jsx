@@ -71,7 +71,7 @@ function LeaderImage({ src, alt, name, role, badgeSide = "left" }) {
 export default function About() {
   useSEO(
     "About Us | HAS-ENTERPRISES",
-    "HAS-ENTERPRISES is a leading Pakistani textile manufacturer established in 1988."
+    "HAS-ENTERPRISES is a leading Pakistani textile manufacturer established in 2012."
   )
 
   return (
@@ -89,7 +89,7 @@ export default function About() {
         <div className="max-w-7xl mx-auto px-6">
           <Reveal>
             <p className="text-center text-sm tracking-[0.25em] uppercase text-[#d4af37] font-semibold mb-4">
-              Since 1988
+              Since 2012
             </p>
             <h1 className="text-4xl font-bold text-center mb-6 text-[#0f2a44]">
               About HAS-ENTERPRISES

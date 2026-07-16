@@ -13,7 +13,7 @@ export default function Products() {
   const stats = [
     { label: "Export Quality" },
     { label: "200+ Workforce" },
-    { label: "Since 1988" },
+    { label: "Since 2012" },
     { label: "Global Clients" },
   ]
 

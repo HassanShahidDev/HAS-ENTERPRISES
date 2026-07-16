@@ -19,7 +19,7 @@ import Testimonials from "../components/Testimonials"
 
 const STORY_SLIDES = [
   { image: story1, caption: "Crafted With Precision" },
-  { image: story2, caption: "Since 1988" },
+  { image: story2, caption: "Since 2012" },
   { image: story3, caption: "Export Quality Fabrics" },
   { image: story4, caption: "Skilled Craftsmanship" },
   { image: story5, caption: "Trusted Worldwide" },
@@ -305,7 +305,7 @@ function RegistrationBox() {
 export default function Home() {
   useSEO(
     "HAS-TEXTILES | Premium Garments Manufacturer",
-    "Leading Pakistani textile manufacturer providing export-quality fabrics since 1988."
+    "Leading Pakistani textile manufacturer providing export-quality fabrics since 2012."
   )
 
   const [heroVisible, setHeroVisible] = useState(false)
