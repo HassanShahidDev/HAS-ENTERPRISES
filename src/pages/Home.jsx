@@ -50,7 +50,7 @@ function FloatingLogosStrip() {
   ]
 
   return (
-    <section className="py-14 bg-[#f8fafc]">
+    <section className="py-4 md:py-6 bg-[#f8fafc]">
       <div className="max-w-5xl mx-auto px-6 flex justify-center items-center flex-wrap gap-8 md:gap-12">
         {logos.map((src, i) => (
           <LogoFloat
@@ -240,6 +240,9 @@ export default function Home() {
         }
         .hero-img-animate {
           animation: kenBurns 12s ease-out forwards;
+          transform-origin: center;
+          will-change: transform;
+          backface-visibility: hidden;
         }
         .hero-heading-animate {
           animation: fadeSlideUp 0.9s ease-out 0.1s both;
