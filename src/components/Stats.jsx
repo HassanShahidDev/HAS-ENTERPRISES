@@ -5,7 +5,7 @@ export default function Stats() {
     <section className="py-24 bg-[#0f2a44] text-white">
       <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-3 gap-10 text-center">
         {[
-          { num: "35+", label: "Years Experience" },
+          { num: "14+", label: "Years Experience" },
           { num: "100%", label: "Quality Assurance" },
           { num: "Nationwide", label: "Supply Network" }
         ].map((s, i) => (

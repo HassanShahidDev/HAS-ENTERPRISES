@@ -17,25 +17,52 @@ const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
 // glass card itself handles hover scale + slight 3D tilt (inner element) —
 // kept as two nested elements so the continuous float animation and the
 // hover transition never fight over the same transform property.
-function CornerLogo({ src, alt, position, duration, delay, size = "md" }) {
-  const posClasses = {
-    "top-left": "top-0 left-0 -translate-x-1/3 -translate-y-1/3 md:-translate-x-1/2 md:-translate-y-1/2",
-    "top-right": "top-0 right-0 translate-x-1/3 -translate-y-1/3 md:translate-x-1/2 md:-translate-y-1/2",
-    "bottom-left": "bottom-0 left-0 -translate-x-1/3 translate-y-1/3 md:-translate-x-1/2 md:translate-y-1/2",
-    "bottom-right": "bottom-0 right-0 translate-x-1/3 translate-y-1/3 md:translate-x-1/2 md:translate-y-1/2",
-  }[position]
-
-  const sizeClasses = size === "sm" ? "w-14 h-14" : "w-20 h-20 md:w-24 md:h-24"
-
+// Logo floats gently and rotates a few degrees (outer element), while the
+// glass card itself handles hover scale + slight 3D tilt (inner element) —
+// kept as two nested elements so the continuous float animation and the
+// hover transition never fight over the same transform property.
+// Same floating animation as before — only the layout around it changed.
+function LogoFloat({ src, alt, duration, delay }) {
   return (
     <div
-      className={`corner-logo absolute ${posClasses} ${sizeClasses} z-20`}
+      className="corner-logo w-20 h-20 md:w-24 md:h-24"
       style={{ animationDuration: `${duration}s`, animationDelay: `${delay}s` }}
     >
-      <div className="logo-card w-full h-full rounded-full bg-white/80 backdrop-blur-md shadow-[0_10px_30px_rgba(15,42,68,0.25)] ring-1 ring-[#d4af37]/40 p-3 transition-transform duration-300 ease-out hover:scale-110 hover:-rotate-3" style={{ transformStyle: "preserve-3d" }}>
+      <div
+        className="logo-card w-full h-full rounded-full bg-white/80 backdrop-blur-md shadow-[0_10px_30px_rgba(15,42,68,0.25)] ring-1 ring-[#d4af37]/40 p-3 transition-transform duration-300 ease-out hover:scale-110 hover:-rotate-3"
+        style={{ transformStyle: "preserve-3d" }}
+      >
         <img src={src} alt={alt} className="w-full h-full object-contain" />
       </div>
     </div>
+  )
+}
+
+// Standalone strip of the four floating logos, placed between the
+// Testimonials section and the FBR Registration section
+function FloatingLogosStrip() {
+  const logos = [logo1, logo2, logo3, logo4]
+  const timings = [
+    { duration: 6, delay: 0 },
+    { duration: 7, delay: 0.6 },
+    { duration: 6.5, delay: 1.2 },
+    { duration: 7.5, delay: 0.3 },
+  ]
+
+  return (
+    <section className="py-14 bg-[#f8fafc]">
+      <div className="max-w-5xl mx-auto px-6 flex justify-center items-center flex-wrap gap-8 md:gap-12">
+        {logos.map((src, i) => (
+          <LogoFloat
+            key={i}
+            src={src}
+            alt="Certification logo"
+            duration={timings[i].duration}
+            delay={timings[i].delay}
+          />
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -75,34 +102,9 @@ function RegistrationBox() {
     card.style.transform = "perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)"
   }
 
-  const logos = [logo1, logo2, logo3, logo4]
-
   return (
     <div ref={boxRef} className="relative">
-      {/* MOBILE / TABLET-NARROW: logos as a centered row above the box */}
-      <div className="flex md:hidden justify-center flex-wrap gap-5 mb-10 px-6">
-        {logos.map((src, i) => (
-          <div
-            key={i}
-            className="corner-logo w-14 h-14"
-            style={{ animationDuration: `${6 + i * 0.5}s`, animationDelay: `${i * 0.4}s` }}
-          >
-            <div className="logo-card w-full h-full rounded-full bg-white/80 backdrop-blur-md shadow-[0_10px_30px_rgba(15,42,68,0.25)] ring-1 ring-[#d4af37]/40 p-2.5 transition-transform duration-300 ease-out hover:scale-110">
-              <img src={src} alt="Certification logo" className="w-full h-full object-contain" />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* DESKTOP / TABLET: logos float fully outside the box, around its corners */}
-      <div className="relative max-w-5xl mx-auto px-6 md:px-16 py-10 md:py-16">
-        <div className="hidden md:block">
-          <CornerLogo src={logo1} alt="Certification logo" position="top-left" duration={6} delay={0} />
-          <CornerLogo src={logo2} alt="Certification logo" position="top-right" duration={7} delay={0.6} />
-          <CornerLogo src={logo3} alt="Certification logo" position="bottom-left" duration={6.5} delay={1.2} />
-          <CornerLogo src={logo4} alt="Certification logo" position="bottom-right" duration={7.5} delay={0.3} />
-        </div>
-
+      <div className="relative max-w-5xl mx-auto px-6 md:px-10">
         <div
           ref={cardRef}
           onMouseMove={handleMouseMove}
@@ -354,6 +356,9 @@ export default function Home() {
 
       {/* TESTIMONIALS SECTION */}
       <Testimonials />
+
+      {/* FLOATING CERTIFICATION LOGOS — sits between Testimonials and the FBR box */}
+      <FloatingLogosStrip />
 
       {/* FBR / CHAMBER OF COMMERCE REGISTRATION */}
       <section className="py-24 bg-[#f8fafc]">
