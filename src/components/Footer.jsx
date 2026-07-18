@@ -70,6 +70,7 @@ export default function Footer() {
                 <li key={path}>
                   <NavLink
                     to={path}
+                    end={path === "/"}
                     className="hover:text-[#d4af37] transition-colors duration-200"
                   >
                     {label}
