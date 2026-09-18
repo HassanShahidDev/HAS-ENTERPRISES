@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react"
-import { FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa"
+import { motion, AnimatePresence, useSpring, useMotionValue } from "framer-motion"
+import { FaTimes, FaChevronLeft, FaChevronRight, FaExpand } from "react-icons/fa"
 
 // ✅ IMPORT IMAGES
 import p1 from "../assets/products/1.png"
@@ -19,7 +20,6 @@ import p12 from "../assets/products/12.png"
 import p13 from "../assets/products/13.png"
 import p14 from "../assets/products/14.png"
 
-// All products in one continuous ring (regular items + madeups combined)
 const products = [
   { name: "Men's Night Suit", image: p1 },
   { name: "Women's Night Suit", image: p2 },
@@ -32,7 +32,6 @@ const products = [
   { name: "Legies", image: p9 },
   { name: "Hoodies in premium quality", image: p10 },
   { name: "Mens Thermal suit in pc premium quality", image: p11 },
-  // TODO: replace these placeholder names with the real made-up product names
   { name: "Madeup Product 1", image: p12 },
   { name: "Madeup Product 2", image: p13 },
   { name: "Madeup Product 3", image: p14 },
@@ -57,23 +56,53 @@ function useCarouselDimensions() {
   return dims
 }
 
-// degrees the ring travels per millisecond when idling (matches the old 50s/rotation pace)
 const BASE_SPEED = 360 / 50000
-// degrees of rotation per pixel of drag movement
 const DRAG_SENSITIVITY = 0.25
-// how quickly velocity eases toward its target (higher = snappier)
 const EASE_RATE = 0.0025
+
+/* ── Magnetic button for lightbox ───────────────────────────────── */
+function MagneticButton({ children, onClick, className, ariaLabel }) {
+  const ref = useRef(null)
+  const x = useMotionValue(0)
+  const y = useMotionValue(0)
+  const springX = useSpring(x, { damping: 15, stiffness: 150 })
+  const springY = useSpring(y, { damping: 15, stiffness: 150 })
+
+  const handleMouseMove = (e) => {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    x.set((e.clientX - rect.left - rect.width / 2) * 0.2)
+    y.set((e.clientY - rect.top - rect.height / 2) * 0.2)
+  }
+
+  const handleMouseLeave = () => { x.set(0); y.set(0) }
+
+  return (
+    <motion.button
+      ref={ref}
+      style={{ x: springX, y: springY }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={onClick}
+      aria-label={ariaLabel}
+      className={className}
+    >
+      {children}
+    </motion.button>
+  )
+}
 
 export default function ProductGallery() {
   const { radius, cardW, cardH, sceneH } = useCarouselDimensions()
   const angleStep = 360 / products.length
   const [selectedIndex, setSelectedIndex] = useState(null)
   const [isDragging, setIsDragging] = useState(false)
-  const touchStartX = useRef(null) // used only for the lightbox swipe
+  const [hoveredCard, setHoveredCard] = useState(null)
+  const touchStartX = useRef(null)
 
   const wheelRef = useRef(null)
   const rotationRef = useRef(0)
-  const velocityRef = useRef(BASE_SPEED) // deg / ms, seeded with drag momentum on release
+  const velocityRef = useRef(BASE_SPEED)
   const draggingRef = useRef(false)
   const hoveringRef = useRef(false)
   const startXRef = useRef(0)
@@ -84,7 +113,7 @@ export default function ProductGallery() {
   const wasDraggingRef = useRef(false)
   const lastFrameTRef = useRef(0)
 
-  // main animation loop — drives rotation + gentle bob directly on the DOM node
+  // main animation loop
   useEffect(() => {
     let frameId
 
@@ -146,17 +175,10 @@ export default function ProductGallery() {
     setIsDragging(false)
     const wasDrag = movedRef.current > 6
     wasDraggingRef.current = wasDrag
-    // velocityRef already holds the release speed — the animation loop eases
-    // it back toward BASE_SPEED on its own, giving natural momentum + easing
     setTimeout(() => {
       wasDraggingRef.current = false
     }, 50)
 
-    // Desktop-safe click fallback: with setPointerCapture active, some
-    // browsers redirect the synthesized "click" event to the capturing
-    // element (this container) instead of the card under the mouse, so the
-    // card's onClick can silently never fire with a mouse (touch is unaffected).
-    // Resolve the actual card at the release point ourselves as a fallback.
     if (!wasDrag && e && typeof e.clientX === "number") {
       const el = document.elementFromPoint(e.clientX, e.clientY)
       const cardEl = el && el.closest ? el.closest("[data-card-index]") : null
@@ -167,9 +189,7 @@ export default function ProductGallery() {
     }
   }
 
-  const handleMouseEnter = () => {
-    hoveringRef.current = true
-  }
+  const handleMouseEnter = () => { hoveringRef.current = true }
   const handleMouseLeave = () => {
     hoveringRef.current = false
     endDrag()
@@ -190,7 +210,7 @@ export default function ProductGallery() {
     []
   )
 
-  // keyboard navigation for the lightbox
+  // keyboard navigation
   useEffect(() => {
     if (selectedIndex === null) return
 
@@ -223,7 +243,11 @@ export default function ProductGallery() {
   }
 
   return (
-    <section className="py-28 bg-gradient-to-b from-gray-50 to-gray-100 overflow-hidden">
+    <section className="py-28 bg-gradient-to-b from-gray-50 to-gray-100 overflow-hidden relative">
+      {/* Background decorative elements */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-[#d4af37]/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#0f2a44]/3 rounded-full blur-3xl pointer-events-none" />
+
       <style>{`
         .carousel-scene {
           perspective: 1600px;
@@ -265,6 +289,73 @@ export default function ProductGallery() {
           opacity: 0.35;
         }
 
+        .card-glow {
+          position: absolute;
+          inset: -2px;
+          border-radius: 1rem;
+          background: linear-gradient(135deg, rgba(212,175,55,0.3), transparent 50%, rgba(212,175,55,0.1));
+          opacity: 0;
+          transition: opacity 0.4s ease;
+          pointer-events: none;
+          z-index: -1;
+        }
+        .card-inner:hover .card-glow {
+          opacity: 1;
+        }
+
+        .card-badge {
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #d4af37, #b8960c);
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 10px;
+          font-weight: bold;
+          opacity: 0;
+          transform: scale(0);
+          transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+          box-shadow: 0 4px 12px rgba(212,175,55,0.4);
+        }
+        .card-inner:hover .card-badge {
+          opacity: 1;
+          transform: scale(1);
+        }
+
+        .card-overlay {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(to top, rgba(15,42,68,0.8) 0%, rgba(15,42,68,0.3) 40%, transparent 70%);
+          opacity: 0.7;
+          transition: opacity 0.4s ease;
+        }
+        .card-inner:hover .card-overlay {
+          opacity: 1;
+        }
+
+        .card-title {
+          transform: translateY(4px);
+          transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-inner:hover .card-title {
+          transform: translateY(0);
+        }
+
+        .card-view-btn {
+          opacity: 0;
+          transform: translateY(8px);
+          transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-inner:hover .card-view-btn {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
         @keyframes lightboxFadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
@@ -274,24 +365,94 @@ export default function ProductGallery() {
           backdrop-filter: blur(10px);
           -webkit-backdrop-filter: blur(10px);
         }
+
         @keyframes lightboxImgIn {
-          from { opacity: 0; transform: scale(0.85); }
-          to { opacity: 1; transform: scale(1); }
+          from { opacity: 0; transform: scale(0.85) rotateY(5deg); }
+          to { opacity: 1; transform: scale(1) rotateY(0deg); }
         }
         .lightbox-img {
-          animation: lightboxImgIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+          animation: lightboxImgIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        .shimmer-text {
+          background: linear-gradient(90deg, #0f2a44 0%, #d4af37 50%, #0f2a44 100%);
+          background-size: 200% auto;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          animation: shimmer 4s linear infinite;
+        }
+
+        @keyframes floatParticle {
+          0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+          10% { opacity: 0.6; }
+          90% { opacity: 0.6; }
+          50% { transform: translateY(-100px) translateX(30px); }
+        }
+        .float-particle {
+          position: absolute;
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: #d4af37;
+          animation: floatParticle 8s ease-in-out infinite;
+          pointer-events: none;
         }
       `}</style>
 
-      <div className="max-w-7xl mx-auto px-6 text-center mb-16">
-        <p className="text-sm tracking-[0.25em] uppercase text-[#d4af37] font-semibold mb-4">
+      {/* Floating particles */}
+      <div className="float-particle" style={{ top: "20%", left: "10%", animationDelay: "0s" }} />
+      <div className="float-particle" style={{ top: "60%", left: "80%", animationDelay: "2s" }} />
+      <div className="float-particle" style={{ top: "40%", left: "90%", animationDelay: "4s" }} />
+      <div className="float-particle" style={{ top: "80%", left: "20%", animationDelay: "6s" }} />
+
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+        viewport={{ once: true }}
+        className="max-w-7xl mx-auto px-6 text-center mb-16 relative"
+      >
+        <motion.p
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          viewport={{ once: true }}
+          className="text-sm tracking-[0.25em] uppercase text-[#d4af37] font-semibold mb-4"
+        >
           Our Collection
-        </p>
-        <h2 className="text-3xl font-bold text-[#0f2a44] mb-6">
+        </motion.p>
+        <motion.h2
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          viewport={{ once: true }}
+          className="text-3xl md:text-4xl font-bold text-[#0f2a44] mb-4 shimmer-text"
+        >
           Explore Our Products
-        </h2>
-        <div className="w-16 h-1 bg-[#d4af37] mx-auto rounded-full"></div>
-      </div>
+        </motion.h2>
+        <motion.div
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          viewport={{ once: true }}
+          className="w-16 h-1 bg-[#d4af37] mx-auto rounded-full mb-4"
+        />
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          viewport={{ once: true }}
+          className="text-gray-500 text-sm max-w-md mx-auto"
+        >
+          Drag to explore our premium garment collection. Click any product to view in detail.
+        </motion.p>
+      </motion.div>
 
       {/* 3D CAROUSEL */}
       <div
@@ -329,10 +490,21 @@ export default function ProductGallery() {
               <div
                 onClick={() => openCard(i)}
                 data-card-index={i}
+                onMouseEnter={() => setHoveredCard(i)}
+                onMouseLeave={() => setHoveredCard(null)}
                 className="card-inner relative w-full h-full rounded-2xl overflow-hidden cursor-pointer p-2"
                 style={{ animationDelay: `${(i % 7) * -0.6}s` }}
               >
-                <div className="w-full h-full rounded-xl overflow-hidden bg-white">
+                {/* Glow effect */}
+                <div className="card-glow" />
+
+                {/* Product number badge */}
+                <div className="card-badge">
+                  {i + 1}
+                </div>
+
+                {/* Image container */}
+                <div className="w-full h-full rounded-xl overflow-hidden bg-white relative">
                   <img
                     src={item.image}
                     alt={item.name}
@@ -341,11 +513,20 @@ export default function ProductGallery() {
                     draggable={false}
                     onDragStart={(e) => e.preventDefault()}
                   />
-                </div>
-                <div className="absolute bottom-2 left-2 right-2 bg-gradient-to-t from-black/70 to-transparent rounded-b-xl p-3 pt-6">
-                  <p className="text-white text-xs font-medium truncate">
-                    {item.name}
-                  </p>
+
+                  {/* Overlay gradient */}
+                  <div className="card-overlay" />
+
+                  {/* Content overlay */}
+                  <div className="absolute bottom-0 left-0 right-0 p-3">
+                    <p className="card-title text-white text-xs font-medium truncate mb-1">
+                      {item.name}
+                    </p>
+                    <div className="card-view-btn flex items-center gap-1.5 text-[#d4af37] text-[10px] font-semibold uppercase tracking-wider">
+                      <FaExpand size={10} />
+                      View Details
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -371,73 +552,157 @@ export default function ProductGallery() {
         <div
           className="absolute left-1/2 -translate-x-1/2 bottom-0 rounded-full bg-[#0f2a44]/10 blur-2xl pointer-events-none"
           style={{ width: radius * 1.3, height: 40 }}
-        ></div>
+        />
       </div>
 
-      <p className="text-center text-gray-400 text-sm mt-10">
-        Drag to rotate · Tap any product to view it in full size
-      </p>
+      {/* Instructions */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: 0.3 }}
+        viewport={{ once: true }}
+        className="text-center mt-10"
+      >
+        <div className="inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-white/80 backdrop-blur-sm
+                        border border-gray-200 shadow-sm">
+          <div className="flex gap-1">
+            <motion.div
+              animate={{ x: [-2, 2, -2] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+              className="w-1.5 h-1.5 rounded-full bg-[#d4af37]"
+            />
+            <motion.div
+              animate={{ x: [-2, 2, -2] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.2 }}
+              className="w-1.5 h-1.5 rounded-full bg-[#d4af37]/60"
+            />
+            <motion.div
+              animate={{ x: [-2, 2, -2] }}
+              transition={{ duration: 1.5, repeat: Infinity, delay: 0.4 }}
+              className="w-1.5 h-1.5 rounded-full bg-[#d4af37]/30"
+            />
+          </div>
+          <span className="text-gray-500 text-sm">
+            Drag to rotate · Tap to view
+          </span>
+        </div>
+      </motion.div>
+
+      {/* Product counter */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.5 }}
+        viewport={{ once: true }}
+        className="text-center mt-6"
+      >
+        <span className="text-xs text-gray-400 tracking-wider">
+          {products.length} Premium Products
+        </span>
+      </motion.div>
 
       {/* LIGHTBOX */}
-      {selectedIndex !== null && (
-        <div
-          onClick={close}
-          onTouchStart={handleLightboxTouchStart}
-          onTouchEnd={handleLightboxTouchEnd}
-          className="lightbox-backdrop fixed inset-0 z-[100] bg-black/80 flex items-center justify-center p-4 sm:p-6"
-        >
-          <button
+      <AnimatePresence>
+        {selectedIndex !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
             onClick={close}
-            aria-label="Close"
-            className="absolute top-6 right-6 w-11 h-11 rounded-full bg-white/10 hover:bg-white/20
-                       text-white flex items-center justify-center text-xl transition-colors z-10"
+            onTouchStart={handleLightboxTouchStart}
+            onTouchEnd={handleLightboxTouchEnd}
+            className="fixed inset-0 z-[100] bg-black/85 flex items-center justify-center p-4 sm:p-6"
           >
-            <FaTimes />
-          </button>
+            {/* Close button */}
+            <MagneticButton
+              onClick={close}
+              ariaLabel="Close"
+              className="absolute top-6 right-6 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20
+                         text-white flex items-center justify-center text-xl transition-colors z-10
+                         border border-white/10 backdrop-blur-sm"
+            >
+              <FaTimes />
+            </MagneticButton>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              prev()
-            }}
-            aria-label="Previous image"
-            className="hidden sm:flex absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full
-                       bg-white/10 hover:bg-white/20 text-white items-center justify-center text-xl transition-colors z-10"
-          >
-            <FaChevronLeft />
-          </button>
+            {/* Prev button */}
+            <MagneticButton
+              onClick={(e) => { e.stopPropagation(); prev() }}
+              ariaLabel="Previous image"
+              className="hidden sm:flex absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full
+                         bg-white/10 hover:bg-white/20 text-white items-center justify-center text-xl transition-colors z-10
+                         border border-white/10 backdrop-blur-sm"
+            >
+              <FaChevronLeft />
+            </MagneticButton>
 
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              next()
-            }}
-            aria-label="Next image"
-            className="hidden sm:flex absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full
-                       bg-white/10 hover:bg-white/20 text-white items-center justify-center text-xl transition-colors z-10"
-          >
-            <FaChevronRight />
-          </button>
+            {/* Next button */}
+            <MagneticButton
+              onClick={(e) => { e.stopPropagation(); next() }}
+              ariaLabel="Next image"
+              className="hidden sm:flex absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-14 h-14 rounded-full
+                         bg-white/10 hover:bg-white/20 text-white items-center justify-center text-xl transition-colors z-10
+                         border border-white/10 backdrop-blur-sm"
+            >
+              <FaChevronRight />
+            </MagneticButton>
 
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-[90vw] max-h-[90vh] flex flex-col items-center"
-          >
-            <img
-              key={selectedIndex}
-              src={products[selectedIndex].image}
-              alt={products[selectedIndex].name}
-              className="lightbox-img max-w-full max-h-[80vh] object-contain rounded-lg shadow-2xl"
-            />
-            <p className="mt-4 text-white text-lg font-medium">
-              {products[selectedIndex].name}
-            </p>
-            <p className="mt-1 text-gray-400 text-sm">
-              {selectedIndex + 1} / {products.length}
-            </p>
-          </div>
-        </div>
-      )}
+            {/* Image container */}
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              transition={{ type: "spring", damping: 25, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              className="max-w-[90vw] max-h-[90vh] flex flex-col items-center"
+            >
+              <div className="relative">
+                <img
+                  key={selectedIndex}
+                  src={products[selectedIndex].image}
+                  alt={products[selectedIndex].name}
+                  className="max-w-full max-h-[75vh] object-contain rounded-xl shadow-2xl"
+                />
+                {/* Corner accents */}
+                <div className="absolute top-3 left-3 w-8 h-8 border-l-2 border-t-2 border-[#d4af37] rounded-tl-lg" />
+                <div className="absolute bottom-3 right-3 w-8 h-8 border-r-2 border-b-2 border-[#d4af37] rounded-br-lg" />
+              </div>
+
+              <motion.div
+                initial={{ y: 10, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.2 }}
+                className="mt-5 text-center"
+              >
+                <p className="text-white text-lg font-medium">
+                  {products[selectedIndex].name}
+                </p>
+                <div className="flex items-center justify-center gap-3 mt-2">
+                  <div className="flex gap-1.5">
+                    {products.map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSelectedIndex(i)
+                        }}
+                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                          i === selectedIndex
+                            ? "bg-[#d4af37] w-6"
+                            : "bg-white/30 hover:bg-white/50"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-gray-400 text-sm ml-2">
+                    {selectedIndex + 1} / {products.length}
+                  </span>
+                </div>
+              </motion.div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }

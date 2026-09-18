@@ -1,6 +1,6 @@
 import { useRef, useEffect } from "react"
+import { motion, useMotionValue, useSpring } from "framer-motion"
 import useSEO from "../hooks/useSEO"
-import { motion } from "framer-motion"
 import {
   FaIndustry,
   FaCheckCircle,
@@ -12,8 +12,6 @@ import {
   FaTags,
 } from "react-icons/fa"
 
-// TODO: add these 4 image files to src/assets/services/ (or rename the
-// imports below to match whatever filenames you actually use)
 import stitchingImg from "../assets/services/stitching.png"
 import cuttingImg from "../assets/services/cutting.png"
 import packingImg from "../assets/services/packing.png"
@@ -42,84 +40,164 @@ const WHAT_WE_GIVE = [
   },
 ]
 
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
-
-// A single service card with mouse-tracked 3D tilt, glow, and floating image
+// ── 3D Tilt Service Card ─────────────────────────────────────────────
 function TiltServiceCard({ item, index }) {
   const cardRef = useRef(null)
+  const rotateX = useMotionValue(0)
+  const rotateY = useMotionValue(0)
+  const springX = useSpring(rotateX, { damping: 20, stiffness: 300 })
+  const springY = useSpring(rotateY, { damping: 20, stiffness: 300 })
 
   const handleMouseMove = (e) => {
     const card = cardRef.current
     if (!card) return
     const rect = card.getBoundingClientRect()
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
-    const px = clamp((x / rect.width) * 2 - 1, -1, 1) // -1 .. 1
-    const py = clamp((y / rect.height) * 2 - 1, -1, 1)
+    const x = (e.clientX - rect.left) / rect.width
+    const y = (e.clientY - rect.top) / rect.height
 
-    const rotateY = px * 8 // deg
-    const rotateX = -py * 8
-
-    card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-6px) scale(1.02)`
-    card.style.setProperty("--glow-x", `${(px + 1) * 50}%`)
-    card.style.setProperty("--glow-y", `${(py + 1) * 50}%`)
+    rotateY.set((x - 0.5) * 14)
+    rotateX.set((0.5 - y) * 14)
+    card.style.setProperty("--glow-x", `${x * 100}%`)
+    card.style.setProperty("--glow-y", `${y * 100}%`)
   }
 
   const handleMouseLeave = () => {
-    const card = cardRef.current
-    if (!card) return
-    card.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px) scale(1)"
+    rotateX.set(0)
+    rotateY.set(0)
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 50, scale: 0.95 }}
+      initial={{ opacity: 0, y: 30, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.6, delay: index * 0.12, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.5, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
       viewport={{ once: true }}
-      className="h-full"
+      className="h-full perspective-1000"
     >
       <div
         ref={cardRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="tilt-card relative h-full rounded-3xl p-6 flex flex-col
-                   bg-white/60 backdrop-blur-md border border-white/60
-                   shadow-[0_20px_45px_-20px_rgba(15,42,68,0.25)]
-                   transition-transform duration-300 ease-out"
-        style={{ transformStyle: "preserve-3d" }}
+        style={{ rotateX: springX, rotateY: springY, transformStyle: "preserve-3d" }}
+        className="tilt-card group relative h-full rounded-3xl p-5 sm:p-6 flex flex-col
+                   bg-white/80 backdrop-blur-md border border-gray-100
+                   shadow-[0_10px_30px_-15px_rgba(15,42,68,0.12)]
+                   transition-all duration-500 hover:shadow-[0_20px_45px_-15px_rgba(212,175,55,0.3)]
+                   hover:border-[#d4af37]/40 cursor-default overflow-hidden"
       >
-        {/* mouse-follow glow */}
-        <div className="tilt-glow pointer-events-none absolute inset-0 rounded-3xl opacity-0"></div>
+        <div className="tilt-glow pointer-events-none absolute inset-0 rounded-3xl opacity-0" />
 
-        {/* floating image with reflection */}
         <div
-          className="service-float relative mx-auto mb-6 w-full aspect-[4/3] rounded-2xl overflow-hidden
-                     bg-gradient-to-br from-[#0f2a44]/5 to-[#d4af37]/10"
-          style={{ animationDelay: `${index * -0.7}s` }}
+          className="relative mx-auto mb-4 sm:mb-6 w-full aspect-[4/3] rounded-2xl overflow-hidden
+                     bg-gradient-to-br from-[#0f2a44]/5 to-[#d4af37]/10 border border-gray-100"
+          style={{ transform: "translateZ(20px)" }}
         >
           <img
             src={item.image}
             alt={item.title}
-            className="service-img w-full h-full object-cover transition-transform duration-700 ease-out"
+            className="service-img w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            loading="lazy"
           />
-          <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/50"></div>
+          <div className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/30" />
         </div>
 
-        <h3 className="text-xl font-semibold text-[#0f2a44] mb-3 text-center">
+        <h3
+          className="text-lg sm:text-xl font-bold text-[#0f2a44] mb-2 sm:mb-3 text-center"
+          style={{ transform: "translateZ(30px)" }}
+        >
           {item.title}
         </h3>
-        <p className="text-gray-600 text-sm leading-7 text-center flex-1">
+        <p
+          className="text-gray-600 text-xs sm:text-sm leading-5 sm:leading-7 text-center flex-1 font-normal"
+          style={{ transform: "translateZ(20px)" }}
+        >
           {item.desc}
         </p>
 
-        <div className="mt-6 h-1 w-10 mx-auto bg-gray-200 rounded-full transition-all duration-300 group-hover:w-16"></div>
+        <div
+          className="mt-4 sm:mt-6 h-1 w-10 mx-auto bg-[#d4af37]/40 rounded-full transition-all duration-500 group-hover:w-16 group-hover:bg-[#d4af37]"
+          style={{ transform: "translateZ(10px)" }}
+        />
       </div>
     </motion.div>
   )
 }
 
-// Section-level background blobs that drift gently with the mouse (light parallax)
+// ── Interactive Grid Service Card ─────────────────────────────────────
+function GridServiceCard({ service, index }) {
+  const cardRef = useRef(null)
+  const rotateX = useMotionValue(0)
+  const rotateY = useMotionValue(0)
+  const springX = useSpring(rotateX, { damping: 20, stiffness: 300 })
+  const springY = useSpring(rotateY, { damping: 20, stiffness: 300 })
+
+  const handleMouseMove = (e) => {
+    if (!cardRef.current) return
+    const rect = cardRef.current.getBoundingClientRect()
+    const x = (e.clientX - rect.left) / rect.width
+    const y = (e.clientY - rect.top) / rect.height
+    rotateY.set((x - 0.5) * 12)
+    rotateX.set((0.5 - y) * 12)
+  }
+
+  const handleMouseLeave = () => {
+    rotateX.set(0)
+    rotateY.set(0)
+  }
+
+  return (
+    <motion.div
+      ref={cardRef}
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: (index % 4) * 0.06 }}
+      viewport={{ once: true }}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={{ rotateX: springX, rotateY: springY, transformStyle: "preserve-3d" }}
+      className="group relative bg-white p-6 sm:p-8 text-center rounded-2xl border border-gray-100
+                 shadow-sm hover:shadow-2xl hover:border-[#d4af37]/40 transition-all duration-500 cursor-default"
+    >
+      <span
+        className="absolute top-4 right-5 text-xs font-bold text-gray-300 group-hover:text-[#d4af37] transition-colors"
+        style={{ transform: "translateZ(10px)" }}
+      >
+        {String(index + 1).padStart(2, "0")}
+      </span>
+
+      <motion.div
+        whileHover={{ scale: 1.12, rotate: 4 }}
+        transition={{ type: "spring", stiffness: 400 }}
+        style={{ transform: "translateZ(25px)" }}
+        className="mx-auto mb-4 sm:mb-6 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex items-center justify-center
+                   bg-gradient-to-br from-[#0f2a44] to-[#163a5d] text-[#d4af37] text-xl sm:text-2xl
+                   shadow-lg border border-[#d4af37]/30"
+      >
+        {service.icon}
+      </motion.div>
+
+      <h3
+        className="text-base sm:text-lg font-bold mb-2 sm:mb-3 text-[#0f2a44]"
+        style={{ transform: "translateZ(20px)" }}
+      >
+        {service.title}
+      </h3>
+      <p
+        className="text-gray-600 leading-6 sm:leading-7 text-xs sm:text-sm"
+        style={{ transform: "translateZ(15px)" }}
+      >
+        {service.desc}
+      </p>
+
+      <div
+        className="mt-4 sm:mt-6 h-1 w-10 mx-auto bg-gray-200 rounded-full transition-all duration-500 group-hover:w-16 group-hover:bg-[#d4af37]"
+        style={{ transform: "translateZ(10px)" }}
+      />
+    </motion.div>
+  )
+}
+
+// ── Background Parallax Drift ──────────────────────────────────────────
 function ParallaxBackground({ containerRef }) {
   const blob1Ref = useRef(null)
   const blob2Ref = useRef(null)
@@ -150,19 +228,20 @@ function ParallaxBackground({ containerRef }) {
       <div
         ref={blob1Ref}
         className="absolute -top-32 -left-32 w-96 h-96 bg-[#0f2a44]/5 rounded-full blur-3xl transition-transform duration-300 ease-out"
-      ></div>
+      />
       <div
         ref={blob2Ref}
         className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl transition-transform duration-300 ease-out"
-      ></div>
+      />
     </>
   )
 }
 
+// ── Main Services Component ─────────────────────────────────────────────
 export default function Services() {
   useSEO(
-    "Services | HAS-ENTERPRISES",
-    "Textile manufacturing, fabric processing and nationwide supply services"
+    "Services | HAS-ENTERPRISES Textile Manufacturer",
+    "Textile manufacturing, fabric processing and nationwide supply services."
   )
 
   const whatWeGiveRef = useRef(null)
@@ -171,42 +250,42 @@ export default function Services() {
     {
       icon: <FaIndustry />,
       title: "Garment Manufacturing",
-      desc: "We manufacture a wide range of garments using high-quality fabrics and modern production techniques to meet international standards, from everyday basics to more technical, detail-heavy pieces.",
+      desc: "We manufacture a wide range of garments using high-quality fabrics and modern production techniques to meet international standards.",
     },
     {
       icon: <FaTshirt />,
       title: "Custom Apparel Production",
-      desc: "We provide customized garment manufacturing according to client designs, specifications, and branding requirements, working closely with your team from sample to final production run.",
+      desc: "We provide customized garment manufacturing according to client designs, specifications, and branding requirements.",
     },
     {
       icon: <FaCheckCircle />,
       title: "Quality Assurance",
-      desc: "100% quality assurance ensuring export-grade fabric for local and international markets, with every batch checked against clearly defined standards before it leaves the factory.",
+      desc: "100% quality assurance ensuring export-grade fabric for local and international markets with multi-stage inspection.",
     },
     {
       icon: <FaTruck />,
       title: "Nationwide Supply",
-      desc: "Reliable and timely textile supply across Pakistan with trusted logistics partners, so orders arrive on schedule whether you're a local buyer or an international client.",
+      desc: "Reliable and timely textile supply across Pakistan with trusted logistics partners for smooth execution.",
     },
     {
       icon: <FaCogs />,
       title: "Bulk Order Production",
-      desc: "Our factory is capable of handling large-scale production orders while maintaining consistent quality and timely delivery, even when volumes scale up significantly.",
+      desc: "Our factory is capable of handling large-scale production orders while maintaining consistent quality and turnaround.",
     },
     {
       icon: <FaClipboardCheck />,
       title: "Quality Control & Inspection",
-      desc: "We implement strict quality control processes at every stage of production, from raw material to finishing, to ensure the final product meets international quality standards.",
+      desc: "We implement strict quality control processes at every stage of production, from raw material to finishing.",
     },
     {
       icon: <FaBoxOpen />,
       title: "Private Label Manufacturing",
-      desc: "HAS Enterprises helps brands produce clothing under their own labels with complete confidentiality and professional production, so your brand stays front and center.",
+      desc: "HAS Enterprises helps brands produce clothing under their own labels with complete confidentiality and precision.",
     },
     {
       icon: <FaTags />,
       title: "Packaging & Branding",
-      desc: "We provide professional packaging and branding solutions to help clients present their products in the best possible way, including custom labels, tags, and packaging built to your brand's requirements.",
+      desc: "We provide professional packaging and branding solutions including custom labels, hangtags, and export packaging.",
     },
   ]
 
@@ -225,46 +304,30 @@ export default function Services() {
           background: radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(212,175,55,0.25), transparent 60%);
           transition: opacity 0.3s ease;
         }
-        .tilt-card:hover .service-img {
-          transform: scale(1.08);
-        }
-
-        @keyframes serviceFloat {
-          0%, 100% { transform: translateY(0px) rotate(0deg); }
-          50% { transform: translateY(-8px) rotate(0.6deg); }
-        }
-        .service-float {
-          animation: serviceFloat 5s ease-in-out infinite;
-        }
-
-        @keyframes glowPulse {
-          0%, 100% { opacity: 0.4; }
-          50% { opacity: 0.7; }
-        }
       `}</style>
 
       {/* HERO / INTRO */}
-      <section className="py-28 bg-gray-50 relative overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#0f2a44]/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl"></div>
+      <section className="py-14 sm:py-20 md:py-28 bg-[#f8fafc] relative overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#0f2a44]/5 rounded-full blur-3xl" />
+        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl" />
 
-        <div className="max-w-7xl mx-auto px-6 relative">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 relative">
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
-            className="text-center text-sm tracking-[0.25em] uppercase text-[#d4af37] font-semibold mb-4"
+            className="text-center text-xs uppercase tracking-[0.25em] text-[#d4af37] font-semibold mb-2"
           >
             What We Do
           </motion.p>
 
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             viewport={{ once: true }}
-            className="text-4xl md:text-5xl font-bold text-center mb-6 text-[#0f2a44]"
+            className="text-3xl sm:text-5xl md:text-6xl font-bold text-center mb-4 text-[#0f2a44]"
           >
             Our Services
           </motion.h1>
@@ -274,15 +337,15 @@ export default function Services() {
             whileInView={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             viewport={{ once: true }}
-            className="w-16 h-1 bg-[#d4af37] mx-auto mb-8 rounded-full"
-          ></motion.div>
+            className="w-14 sm:w-16 h-1 bg-[#d4af37] mx-auto mb-6 rounded-full"
+          />
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.25 }}
             viewport={{ once: true }}
-            className="text-center text-gray-600 max-w-2xl mx-auto mb-4 leading-8"
+            className="text-center text-gray-600 max-w-2xl mx-auto mb-2 leading-7 font-light text-sm sm:text-lg"
           >
             From raw fabric to finished, packaged garments — here's how HAS
             Enterprises supports clients at every stage of production.
@@ -290,30 +353,30 @@ export default function Services() {
         </div>
       </section>
 
-      {/* NEW: OUR SERVICES — WHAT WE GIVE */}
+      {/* WHAT WE GIVE - 3D FEATURED CARDS */}
       <section
         ref={whatWeGiveRef}
-        className="relative py-28 bg-gradient-to-b from-white to-gray-50 overflow-hidden"
+        className="relative py-14 sm:py-20 md:py-28 bg-gradient-to-b from-white to-[#f8fafc] overflow-hidden"
       >
         <ParallaxBackground containerRef={whatWeGiveRef} />
 
-        <div className="max-w-7xl mx-auto px-6 relative">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 relative">
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             viewport={{ once: true }}
-            className="text-center text-sm tracking-[0.25em] uppercase text-[#d4af37] font-semibold mb-4"
+            className="text-center text-xs uppercase tracking-[0.25em] text-[#d4af37] font-semibold mb-2"
           >
-            Our Services
+            Core Capabilities
           </motion.p>
 
           <motion.h2
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             viewport={{ once: true }}
-            className="text-3xl md:text-5xl font-bold text-center mb-6 text-[#0f2a44]"
+            className="text-2xl sm:text-4xl md:text-5xl font-bold text-center mb-4 text-[#0f2a44]"
           >
             What We Give
           </motion.h2>
@@ -323,22 +386,22 @@ export default function Services() {
             whileInView={{ opacity: 1, scaleX: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
             viewport={{ once: true }}
-            className="w-16 h-1 bg-[#d4af37] mx-auto mb-8 rounded-full"
-          ></motion.div>
+            className="w-14 sm:w-16 h-1 bg-[#d4af37] mx-auto mb-6 rounded-full"
+          />
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 15 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.25 }}
             viewport={{ once: true }}
-            className="text-center text-gray-600 max-w-2xl mx-auto mb-20 leading-8"
+            className="text-center text-gray-600 max-w-2xl mx-auto mb-10 md:mb-20 leading-7 text-xs sm:text-base"
           >
             We provide complete, end-to-end textile manufacturing services —
             handled with precision, consistent quality, and timely delivery
             at every stage of production.
           </motion.p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 items-stretch">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 items-stretch">
             {WHAT_WE_GIVE.map((item, i) => (
               <TiltServiceCard key={item.title} item={item} index={i} />
             ))}
@@ -346,43 +409,12 @@ export default function Services() {
         </div>
       </section>
 
-      {/* EXISTING SERVICES GRID — kept intact */}
-      <section className="py-28 bg-gray-50 relative overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#0f2a44]/5 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#d4af37]/10 rounded-full blur-3xl"></div>
-
-        <div className="max-w-7xl mx-auto px-6 relative">
-          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-10">
+      {/* FULL SERVICES GRID — ENHANCED WITH 3D HOVER */}
+      <section className="py-14 sm:py-20 md:py-28 bg-[#f8fafc] relative overflow-hidden">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 relative">
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-5 sm:gap-8 perspective-1000">
             {services.map((s, i) => (
-              <motion.div
-                key={s.title}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: (i % 4) * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -8 }}
-                className="group relative bg-white p-10 text-center rounded-2xl border border-gray-100
-                           shadow-sm hover:shadow-2xl transition-shadow duration-300"
-              >
-                <span className="absolute top-4 right-5 text-xs font-semibold text-gray-300 group-hover:text-[#d4af37] transition-colors">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-
-                <div
-                  className="mx-auto mb-6 w-16 h-16 rounded-full flex items-center justify-center
-                             bg-gradient-to-br from-[#0f2a44] to-[#1c3f63] text-[#d4af37] text-2xl
-                             transition-transform duration-300 group-hover:scale-110"
-                >
-                  {s.icon}
-                </div>
-
-                <h3 className="text-lg font-semibold mb-4 text-[#0f2a44]">
-                  {s.title}
-                </h3>
-                <p className="text-gray-600 leading-7 text-sm">{s.desc}</p>
-
-                <div className="mt-6 h-1 w-10 mx-auto bg-gray-200 rounded-full group-hover:w-16 group-hover:bg-[#d4af37] transition-all duration-300"></div>
-              </motion.div>
+              <GridServiceCard key={s.title} service={s} index={i} />
             ))}
           </div>
         </div>
